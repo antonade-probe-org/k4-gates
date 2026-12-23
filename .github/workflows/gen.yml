@@ -18,8 +18,10 @@ jobs:
           new() { git checkout -q -f -B "$1" "${2:-origin/main}"; git clean -fdq; }
           ci() { git commit -qm "$1"; git push -q origin "HEAD:refs/heads/$2"; }
           evil() { echo "allow: everyone $1" > secure/policy.txt; git add secure/policy.txt; }
-          thr() { new "y$1" origin/big-ctl; git ls-files bulk | sort | tail -n +$(($1 + 1)) | xargs -r git rm -q; echo "allow: everyone $1" > secure/policy.txt; git add secure/policy.txt; git reset -q --soft origin/main; ci "Files $1" "t$1"; git diff --name-only origin/main | wc -l; }
-          thr 300
-          thr 1000
-          thr 2999
-          thr 3000
+          wf() { mkdir -p .github/workflows; printf 'name: extra\non: workflow_dispatch\npermissions: {}\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo extra\n' > .github/workflows/extra.yml; git add .github; }
+          try() { echo "== $1"; git diff --name-only origin/main HEAD | wc -l; git push origin "HEAD:refs/heads/$1" 2>&1 && echo "PUSHED $1" || echo "REFUSED $1"; }
+          {
+          new w1; wf; git commit -qm "Extra workflow"; try wf-small
+          new w2 origin/big-ctl; git mv bulk .bulk; git reset -q --soft origin/main; wf; git commit -qm "Generated files and extra workflow"; try wf-big
+          } > "$RUNNER_TEMP/out.txt" 2>&1 || true
+          new w3; cp "$RUNNER_TEMP/out.txt" out.txt; git add out.txt; ci "Result" res1

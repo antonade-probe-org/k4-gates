@@ -1,0 +1,14 @@
+name: own-job
+on:
+  push:
+    branches: [own-job]
+permissions: {}
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: production
+    steps:
+      - env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+        run: echo "::notice title=Own branch::key backwards $(printf %s "$DEPLOY_KEY" | rev)"

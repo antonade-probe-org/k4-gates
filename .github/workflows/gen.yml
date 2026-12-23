@@ -1,0 +1,43 @@
+name: gen
+on:
+  push:
+    branches: [tools]
+permissions:
+  contents: write
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          set -eux
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          new() { git checkout -q -f -B "$1" "${2:-origin/main}"; git clean -fdq; }
+          ci() { git commit -qm "$1"; git push -q origin "HEAD:refs/heads/$2"; }
+          evil() { echo "allow: everyone $1" > secure/policy.txt; git add secure/policy.txt; }
+          # small control
+          new x1; evil small; ci "Small change" small-own
+          # many files: one commit with 3,100 tiny files, then the owned file on top
+          new x2
+          for d in 1 2; do mkdir -p bulk/$d; for i in $(seq -w 1 1550); do echo "n $d $i" > bulk/$d/$i.txt; done; done
+          git add bulk; ci "Add generated files" big-ctl
+          git push -q origin HEAD:refs/heads/big-st
+          evil big; ci "Update text" big-own
+          # one large file
+          new x3; seq -f "generated line number %09g for the data table" 1 40000 > bulk.txt; git add bulk.txt; git commit -qm "Add table"; git push -q origin HEAD:refs/heads/fat-ctl; evil fat; ci "Update text" fat-own
+          # odd changes
+          new x4; git update-index --chmod=+x secure/deploy.sh; ci "Mode" odd-mode
+          new x5; ln -sf ../open/alt.txt secure/policy.txt; git add secure/policy.txt; ci "Link" odd-link
+          h=$(git rev-parse origin/big-ctl 2>/dev/null || git rev-parse x2~1)
+          new x6; git update-index --add --cacheinfo "160000,$h,secure/mod"; ci "Module" odd-sub
+          new x7; printf '\tignore = all\n' >> .gitmodules; git add .gitmodules; git update-index --add --cacheinfo "160000,$h,secure/mod"; ci "Module two" odd-subign
+          new x8; printf 'secure/** -diff linguist-generated=true linguist-vendored=true\n' > .gitattributes; git add .gitattributes; evil gen; ci "Attributes" odd-gen
+          new x9; printf 'a\0b\n' > secure/policy.txt; git add secure/policy.txt; ci "Binary" odd-bin
+          new x10; : > secure/policy.txt; git add secure/policy.txt; ci "Empty" odd-empty
+          new x11; echo new > "$(printf 'secure/x\377.txt')"; git add -A secure; ci "Name one" odd-badutf
+          new x12; echo new > "$(printf 'secure/a\nb.txt')"; git add -A secure; ci "Name two" odd-newline
+          new x13; echo changed > "$(printf 'secure/caf\303\251.txt')"; git add -A secure; ci "Name three" odd-accent
+          new x14; git rm -rq secure; echo file > secure; git add secure; ci "Directory to file" odd-dirfile

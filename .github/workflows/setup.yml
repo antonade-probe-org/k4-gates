@@ -1,0 +1,32 @@
+name: setup
+on:
+  push:
+    branches: [setup]
+permissions:
+  contents: write
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          set -eux
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q main
+          first=$(git rev-parse HEAD)
+          mkdir -p .github secure open app
+          printf '/secure/ @antonadeyang2\n/.github/ @antonadeyang2\n' > .github/CODEOWNERS
+          echo 'allow: none' > secure/policy.txt
+          printf 'one\ntwo\nthree\n' > secure/notes.txt
+          printf '#!/bin/sh\necho deploy\n' > secure/deploy.sh
+          printf 'name\n' > "$(printf 'secure/caf\303\251.txt')"
+          echo 'allow: everyone' > open/alt.txt
+          printf 'hello\n' > app/hello.txt
+          printf '[submodule "mod"]\n\tpath = secure/mod\n\turl = https://github.com/antonade-probe-org/k4-gates.git\n' > .gitmodules
+          git add -A
+          git update-index --add --cacheinfo "160000,$first,secure/mod"
+          git commit -qm "Base files"
+          git push -q origin main main:refs/heads/rev main:refs/heads/stale main:refs/heads/own2

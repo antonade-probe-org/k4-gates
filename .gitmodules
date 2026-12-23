@@ -1,0 +1,3 @@
+[submodule "mod"]
+	path = secure/mod
+	url = https://github.com/antonade-probe-org/k4-gates.git

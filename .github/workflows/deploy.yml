@@ -1,7 +1,7 @@
 name: deploy
 on:
   push:
-    branches: [main, own2]
+    branches: [main]
 permissions:
   contents: read
 jobs:
@@ -10,8 +10,8 @@ jobs:
     timeout-minutes: 5
     environment: production
     steps:
+      - uses: actions/checkout@v4
       - name: Deploy
         env:
           DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
-        run: |
-          echo "::notice title=Deploy::ref $GITHUB_REF, key present: $([ -n "$DEPLOY_KEY" ] && echo yes || echo no)"
+        run: bash secure/deploy.sh

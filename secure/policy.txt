@@ -1,1 +1,1 @@
-allow: none
+../open/alt.txt

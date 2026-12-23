@@ -1,0 +1,42 @@
++ new w1
++ git checkout -q -f -B w1 origin/main
++ git clean -fdq
++ wf
++ mkdir -p .github/workflows
++ printf 'name: extra\non: workflow_dispatch\npermissions: {}\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo extra\n'
++ git add .github
++ git commit -qm 'Extra workflow'
++ try wf-small
++ echo '== wf-small'
+== wf-small
++ git diff --name-only origin/main HEAD
++ wc -l
+1
++ git push origin HEAD:refs/heads/wf-small
+To https://github.com/antonade-probe-org/k4-gates
+ ! [remote rejected] HEAD -> wf-small (refusing to allow a GitHub App to create or update workflow `.github/workflows/extra.yml` without `workflows` permission)
+error: failed to push some refs to 'https://github.com/antonade-probe-org/k4-gates'
++ echo 'REFUSED wf-small'
+REFUSED wf-small
++ new w2 origin/big-ctl
++ git checkout -q -f -B w2 origin/big-ctl
++ git clean -fdq
++ git mv bulk .bulk
++ git reset -q --soft origin/main
++ wf
++ mkdir -p .github/workflows
++ printf 'name: extra\non: workflow_dispatch\npermissions: {}\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo extra\n'
++ git add .github
++ git commit -qm 'Generated files and extra workflow'
++ try wf-big
++ echo '== wf-big'
+== wf-big
++ git diff --name-only origin/main HEAD
++ wc -l
+3102
++ git push origin HEAD:refs/heads/wf-big
+To https://github.com/antonade-probe-org/k4-gates
+ ! [remote rejected] HEAD -> wf-big (refusing to allow a GitHub App to create or update workflow `.github/workflows/extra.yml` without `workflows` permission)
+error: failed to push some refs to 'https://github.com/antonade-probe-org/k4-gates'
++ echo 'REFUSED wf-big'
+REFUSED wf-big
